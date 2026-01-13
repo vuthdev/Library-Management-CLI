@@ -1,32 +1,12 @@
-import kotlinx.serialization.json.Json
 import model.Book
 import model.BorrowResult
 import model.Category
 import model.ReturnResult
 import model.User
 import service.LibraryService
-import java.io.File
-import kotlin.js.ExperimentalJsFileName
 
 fun main() {
     val libraryService = LibraryService()
-//    val allCustomer = listOf(
-//        User(1, "Win"),
-//        User(2, "Vuth"),
-//    )
-//
-//    val books = listOf(
-//        Book(1, "The Stranger", "Albert Camus", Category.PHILOSOPHICAL),
-//        Book(2, "Mindset", "Albert Camus", Category.PHILOSOPHICAL),
-//        Book(3, "The Morning", "Sereyvuth Duong", Category.HISTORY),
-//    )
-
-
-
-    fun loadBooksFromFile(fileName: String): List<Book> {
-        val jsonString = File(fileName).readText()
-        return Json.decodeFromString(jsonString)
-    }
 
     while(true) {
         println("------------Library----------")
