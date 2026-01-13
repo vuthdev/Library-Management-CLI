@@ -1,27 +1,32 @@
+import kotlinx.serialization.json.Json
 import model.Book
 import model.BorrowResult
 import model.Category
 import model.ReturnResult
 import model.User
 import service.LibraryService
+import java.io.File
+import kotlin.js.ExperimentalJsFileName
 
 fun main() {
     val libraryService = LibraryService()
-    val allCustomer = listOf(
-        User(1, "Win"),
-        User(2, "Vuth"),
-    )
+//    val allCustomer = listOf(
+//        User(1, "Win"),
+//        User(2, "Vuth"),
+//    )
+//
+//    val books = listOf(
+//        Book(1, "The Stranger", "Albert Camus", Category.PHILOSOPHICAL),
+//        Book(2, "Mindset", "Albert Camus", Category.PHILOSOPHICAL),
+//        Book(3, "The Morning", "Sereyvuth Duong", Category.HISTORY),
+//    )
 
-    val books = listOf(
-        Book(1, "The Stranger", "Albert Camus", Category.PHILOSOPHICAL),
-        Book(2, "Mindset", "Albert Camus", Category.PHILOSOPHICAL),
-        Book(3, "The Morning", "Sereyvuth Duong", Category.HISTORY),
-    )
 
-    allCustomer.forEach { libraryService.addUser(it) }
-    books.forEach { libraryService.addBook(it) }
 
-    println(libraryService.listAllBorrowBooks())
+    fun loadBooksFromFile(fileName: String): List<Book> {
+        val jsonString = File(fileName).readText()
+        return Json.decodeFromString(jsonString)
+    }
 
     while(true) {
         println("------------Library----------")
@@ -39,7 +44,7 @@ fun main() {
         when (choose) {
             1 -> {
                 while(true) {
-                    val userId = (libraryService.getAllUsers().maxOf { it.id }) + 1
+                    val userId = (libraryService.getAllUsers().maxOfOrNull { it.id } ?: 0) + 1
                     print("Enter a user name: ")
                     val userName = readln()
                     libraryService.addUser(User(userId, userName))
@@ -56,7 +61,7 @@ fun main() {
 
             2 -> {
                 while(true) {
-                    val bookId = (libraryService.getAllBooks().maxOf { it.id } ?: 0) + 1
+                    val bookId = (libraryService.getAllBooks().maxOfOrNull { it.id } ?: 0) + 1
                     print("Enter book title: ")
                     val title: String = readlnOrNull().toString()
                     print("Enter book author: ")
@@ -73,13 +78,13 @@ fun main() {
                         1 -> Category.FICTION
                         2 -> Category.SCIENCE
                         3 -> Category.HISTORY
-                        4 -> Category.PHILOSOPHICAL
-                        5 -> Category.TECHNOLOGY
+                        4 -> Category.TECHNOLOGY
+                        5 -> Category.PHILOSOPHICAL
                         else -> null
                     }
 
                     if (category != null) {
-                        libraryService.addBook(Book(bookId, title, author, category))
+                        libraryService.addBook(Book(bookId, title, author, category, true))
                     } else {
                         print("Wrong category number")
                     }
@@ -114,10 +119,26 @@ fun main() {
                     is ReturnResult.Error -> println(result.message)
                 }
             }
-            5 -> println(libraryService.listAllUsers())
-            6 -> println(libraryService.listAllBooks())
-            7 -> println(libraryService.listAllAvailableBooks())
-            8 -> println(libraryService.listAllBorrowBooks())
+            5 -> {
+                println("==================[ List Users ]=================")
+                println(libraryService.listAllUsers())
+                println("=================================================")
+            }
+            6 -> {
+                println("==================[ List Books ]=================")
+                println(libraryService.listAllBooks())
+                println("=================================================")
+            }
+            7 -> {
+                println("==================[ List Available Books ]=================")
+                println(libraryService.listAllAvailableBooks())
+                println("===========================================================")
+            }
+            8 -> {
+                println("==================[ List Borrowed Books ]=================")
+                println(libraryService.listAllBorrowBooks())
+                println("==========================================================")
+            }
             9 -> {
                 println("Exiting program...")
                 break
